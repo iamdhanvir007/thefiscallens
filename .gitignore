@@ -1,0 +1,16 @@
+# Built upload files (run ./build.sh to make them)
+/dist/
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+wp-config.php
+*.pem
+*.key
+*.sql
+*.log
+# Installed packages and system files
+node_modules/
+vendor/
+.DS_Store
+Thumbs.db

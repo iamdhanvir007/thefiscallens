@@ -1,0 +1,49 @@
+<?php
+get_header();
+the_post();
+$course  = (int) fl_meta( 'fl_course' );
+$course  = $course && 'publish' === get_post_status( $course ) ? $course : 0;
+$lessons = $course ? array_values( fl_course_lessons( $course ) ) : array();
+$at      = array_search( get_the_ID(), wp_list_pluck( $lessons, 'ID' ), true );
+$prev    = false !== $at && $at > 0 ? $lessons[ $at - 1 ] : null;
+$next    = false !== $at && isset( $lessons[ $at + 1 ] ) ? $lessons[ $at + 1 ] : null;
+$unit    = $course && fl_meta( 'fl_unit', $course ) ? fl_meta( 'fl_unit', $course ) : 'Lesson';
+$video   = fl_youtube_id( fl_meta( 'fl_youtube' ) );
+fl_page_head( fl_title(), $unit . ' ' . fl_meta( 'fl_number' ), $course ? '<a class="back" href="' . esc_url( get_permalink( $course ) ) . '">' . esc_html( fl_title( $course ) ) . '</a>' : '' );
+?>
+<div class="wrap section with-side">
+	<div>
+		<?php if ( $video ) : ?>
+			<a class="video" href="<?php echo esc_url( "https://www.youtube.com/watch?v=$video" ); ?>" data-video="<?php echo esc_attr( $video ); ?>" data-title="<?php echo esc_attr( fl_title() ); ?>">
+				<img src="<?php echo esc_url( "https://i.ytimg.com/vi/$video/hqdefault.jpg" ); ?>" alt="" width="480" height="360">
+				<span class="play"><?php echo fl_icon( 'play' ); // phpcs:ignore ?>Play video</span>
+			</a>
+		<?php else : ?>
+			<div class="video video-empty"><p>The video for this lesson will be added soon.</p></div>
+		<?php endif; ?>
+		<div class="lesson-tools">
+			<button class="btn btn-navy" type="button" data-mark="<?php the_ID(); ?>" aria-pressed="false" hidden>Mark as done</button>
+			<?php echo fl_placeholder_tag(); // phpcs:ignore ?>
+		</div>
+		<section class="prose"><h2>About this lesson</h2><?php the_content(); ?></section>
+		<section><h2>Practice MCQs</h2><?php $mcqs = function_exists( 'fl_get_question_ids' ) ? count( fl_get_question_ids( get_the_ID() ) ) : 0; ?>
+			<p class="none"><?php echo $mcqs ? esc_html( 1 === $mcqs ? '1 practice question is ready. It opens soon.' : "$mcqs practice questions are ready. They open soon." ) : 'Practice questions for this lesson are coming soon.'; ?></p></section>
+	</div>
+	<aside class="side"><div class="panel">
+		<h2 class="h3">Study material</h2>
+		<ul class="files">
+			<?php foreach ( array( 'fl_notes' => 'PDF notes', 'fl_slides' => 'Slides' ) as $key => $label ) : ?>
+				<li><?php echo esc_html( $label ); ?>
+				<?php if ( fl_meta( $key ) ) : ?>
+					<a class="btn btn-line btn-small" href="<?php echo esc_url( fl_meta( $key ) ); ?>" target="_blank" rel="noopener">Open<span class="sr"> <?php echo esc_html( $label ); ?></span></a>
+				<?php else : ?><span class="tag tag-soon">Coming Soon</span><?php endif; ?></li>
+			<?php endforeach; ?>
+		</ul>
+	</div></aside>
+	<nav class="prev-next" aria-label="Lessons">
+		<?php if ( $prev ) : ?><a class="btn btn-line" href="<?php echo esc_url( get_permalink( $prev ) ); ?>">Previous<span class="sr"> lesson</span></a><?php endif; ?>
+		<?php if ( $next ) : ?><a class="btn btn-orange" href="<?php echo esc_url( get_permalink( $next ) ); ?>">Next<span class="sr"> lesson</span></a>
+		<?php elseif ( $course ) : ?><a class="btn btn-line" href="<?php echo esc_url( get_permalink( $course ) ); ?>">Back to course</a><?php endif; ?>
+	</nav>
+</div>
+<?php get_footer();

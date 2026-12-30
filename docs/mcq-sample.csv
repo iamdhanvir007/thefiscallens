@@ -1,0 +1,4 @@
+﻿type,question,statements,assertion,reason,option_a,option_b,option_c,option_d,answer,explanation,subject,topic
+mcq,"SAMPLE: How many bits are there in one byte?",,,,4,8,16,32,B,"One byte is made of 8 bits.",Computer,Memory
+statement,"SAMPLE: Which of these statements are correct?","RAM is volatile memory|ROM keeps its data without power",,,"Only 1","Only 2","Both 1 and 2","Neither 1 nor 2",C,"RAM loses its data when power goes off. ROM does not.",Computer,Memory
+assertion,,,"SAMPLE: The demand curve usually slopes downward","People usually buy more of a good when its price falls",,,,,A,"More is bought at a lower price, so the curve slopes downward.",Economics,Demand
