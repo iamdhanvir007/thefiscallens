@@ -11,6 +11,7 @@ The WordPress website for The Fiscal Lens: courses, day-wise lessons, free notes
 | `fiscal-lens-core/` | WordPress plugin: courses, lessons, notes, question bank, test papers, CSV upload, contact messages, student accounts and progress, test engine, store and payments, AI doubt solver |
 | `fiscal-lens/` | WordPress theme: the design and all page layouts |
 | `docs/mcq-sample.csv` | Sample file for uploading MCQs |
+| `docs/launch.md` | Step-by-step guide to put the website online |
 | `build.sh` | Makes the two zip files to upload to WordPress |
 
 ## Install
@@ -46,6 +47,10 @@ Open **Fiscal Lens → Doubt solver**. It uses Claude by Anthropic, which is a p
 
 PDF text is read in the admin's browser with [PDF.js](https://mozilla.github.io/pdf.js/) by Mozilla (Apache License 2.0, in `fiscal-lens-core/assets/pdfjs/`).
 
+## Search engines and security
+
+The plugin adds page descriptions, sharing pictures, structured data and a clean sitemap. Pages with placeholders or draft marks, and private pages, stay out of search engines. It also closes XML-RPC, comments, the public user list and the code editor. **Fiscal Lens → Launch check** shows what is left before going public.
+
 ## Progress
 
 - [x] Phase 1: design and public pages
@@ -54,7 +59,8 @@ PDF text is read in the admin's browser with [PDF.js](https://mozilla.github.io/
 - [x] Phase 4: test engine
 - [x] Phase 5: store and payments (Razorpay, PhonePe and PayU, test mode only)
 - [x] Phase 6: AI doubt solver
-- [ ] Phase 7: SEO, security testing and launch
+- [x] Phase 7: SEO, security testing and launch check (putting it online: follow [docs/launch.md](docs/launch.md))
+- [ ] Real payments (only after separate approval)
 
 ## Keep out of this repository
 

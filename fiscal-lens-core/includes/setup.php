@@ -62,6 +62,15 @@ function fl_overview() {
 	}
 	echo '</div>';
 
+	$todo = fl_todo();
+	if ( $todo ) {
+		echo '<details class="fl-panel" open><summary><strong>' . count( $todo ) . ' things to finish before launch</strong></summary><ul class="fl-todo">' . implode( '', $todo ) . '</ul></details>'; // phpcs:ignore -- escaped in fl_todo().
+	}
+	echo '<p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=fl-launch' ) ) . '">Open the launch check</a></p>';
+}
+
+/** Unfinished items, as list lines. */
+function fl_todo() {
 	$todo  = array();
 	$posts = get_posts( array( 'post_type' => array( 'page', 'post', 'fl_course', 'fl_lesson', 'fl_note', 'fl_product', 'fl_announcement' ), 'numberposts' => 1000, 'orderby' => 'type', 'order' => 'ASC' ) );
 	foreach ( $posts as $post ) {
@@ -91,9 +100,7 @@ function fl_overview() {
 			$todo[] = '<li><a href="' . esc_url( get_edit_post_link( $post->ID ) ) . '">' . esc_html( trim( str_replace( '[PLACEHOLDER]', '', $post->post_title ) ) ) . '</a>: ' . esc_html( implode( ', ', $need ) ) . '</li>';
 		}
 	}
-	if ( $todo ) {
-		echo '<details class="fl-panel" open><summary><strong>' . count( $todo ) . ' things to finish before launch</strong></summary><ul class="fl-todo">' . implode( '', $todo ) . '</ul></details>'; // phpcs:ignore -- escaped above.
-	}
+	return $todo;
 }
 
 add_action(

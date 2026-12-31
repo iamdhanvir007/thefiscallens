@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-define( 'FL_THEME_VERSION', '1.5.0' );
+define( 'FL_THEME_VERSION', '1.6.0' );
 
 add_action(
 	'after_setup_theme',
@@ -100,7 +100,7 @@ function fl_text( $key ) {
 
 /** The theme and plugin are updated together, plugin first. */
 function fl_core_ok() {
-	return defined( 'FL_CORE_VERSION' ) && version_compare( FL_CORE_VERSION, '1.5.0', '>=' );
+	return defined( 'FL_CORE_VERSION' ) && version_compare( FL_CORE_VERSION, '1.6.0', '>=' );
 }
 
 function fl_show_notices() {

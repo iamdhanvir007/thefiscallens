@@ -29,3 +29,4 @@
 .post-type-fl_question .column-title{width:30%}
 .post-type-fl_question .column-taxonomy-fl_subject,.post-type-fl_question .column-taxonomy-fl_topic,.column-fl_type{width:11%}
 .fl-panel>summary{cursor:pointer;font-size:15px;padding:6px 0}.fl-hook th{width:110px;padding:8px 10px 8px 0}.fl-hook td{padding:8px 0}.fl-hook input{max-width:100%}
+.fl-checks li{background:#fff;border:1px solid #c9d1de;border-left:5px solid #1f406d;border-radius:8px;padding:10px 16px;margin:8px 0;font-size:14px}.fl-checks li.is-fix{border-left-color:#ec753d}.fl-checks p{margin:4px 0 0;max-width:760px}

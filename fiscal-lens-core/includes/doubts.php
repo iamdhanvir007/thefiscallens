@@ -343,14 +343,23 @@ add_action(
 			$fail( 'Please write your question in 5 to 500 letters.' );
 		}
 		$wpdb->query( $wpdb->prepare( "UPDATE $table SET status = 'failed', question = '' WHERE status = 'asking' AND created < %d", time() - 240 ) ); // phpcs:ignore
-		// The place is taken first, then counted, so two fast requests cannot pass the limit.
+		// One request at a time for each student. The place is taken first, then counted, so fast taps cannot pass the limit.
+		$lock = substr( 'fl_ask_' . md5( DB_NAME . $table . $user ), 0, 60 );
+		$free = function () use ( $wpdb, $lock ) {
+			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		};
+		if ( '0' === $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock ) ) ) {
+			$fail( 'Please wait for your last answer.', 429 );
+		}
 		$wpdb->insert( $table, array( 'user_id' => $user, 'lesson_id' => $lesson, 'day' => wp_date( 'Y-m-d' ), 'created' => time(), 'question' => $question, 'answer' => '', 'model' => fl_ai_model() ) );
 		$id   = (int) $wpdb->insert_id;
-		$back = function ( $text, $code ) use ( $wpdb, $table, $id, $fail ) {
+		$back = function ( $text, $code ) use ( $wpdb, $table, $id, $fail, $free ) {
 			$wpdb->delete( $table, array( 'id' => $id ) );
+			$free();
 			$fail( $text, $code );
 		};
 		if ( ! $id ) {
+			$free();
 			$fail( 'Something went wrong. Please try again.', 500 );
 		}
 		if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $table WHERE user_id = %d AND status = 'asking' AND id < %d LIMIT 1", $user, $id ) ) ) { // phpcs:ignore
@@ -362,6 +371,7 @@ add_action(
 		if ( fl_doubts_month() > fl_doubts_monthly() ) {
 			$back( 'The doubt solver is full for this month. Please ask your teacher.', 429 );
 		}
+		$free();
 		ignore_user_abort( true );
 		if ( function_exists( 'set_time_limit' ) ) {
 			@set_time_limit( 200 ); // phpcs:ignore
