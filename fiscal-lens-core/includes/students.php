@@ -27,17 +27,30 @@ add_action(
   KEY item (item_id)
 ) {$wpdb->get_charset_collate()};"
 		);
+		dbDelta( fl_attempts_sql() );
 		add_role( 'fl_student', 'Student', array( 'read' => true ) );
 		if ( get_option( 'fl_setup_done' ) ) {
 			fl_add( 'page', 'My dashboard', 'dashboard' );
+			fl_add( 'page', 'My test', 'my-test' );
 			fl_update_privacy_text();
+			fl_use_india_time();
 		}
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) === $table ) {
+		$there = function ( $name ) use ( $wpdb ) {
+			return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $name ) ) ) === $name;
+		};
+		if ( $there( $table ) && $there( fl_attempts_table() ) ) {
 			update_option( 'fl_db_version', FL_CORE_VERSION );
 		}
 	},
 	20
 );
+
+/** New WordPress sites use London time. Test times should be Indian time. */
+function fl_use_india_time() {
+	if ( ! get_option( 'timezone_string' ) && ! (float) get_option( 'gmt_offset' ) ) {
+		update_option( 'timezone_string', 'Asia/Kolkata' );
+	}
+}
 
 /** Bring the draft privacy page up to date. Sentences you have rewritten are left alone. */
 function fl_update_privacy_text() {
@@ -48,7 +61,8 @@ function fl_update_privacy_text() {
 	$new = strtr(
 		$page->post_content,
 		array(
-			'<strong>Student account (when it opens):</strong> your name, email address, lesson progress, bookmarks and test results.' => '<strong>Student account:</strong> your name, email address, the exam you choose, lesson progress and saved items. If you use Google login, Google sends us your name and email address.',
+			'<strong>Student account (when it opens):</strong> your name, email address, lesson progress, bookmarks and test results.' => '<strong>Student account:</strong> your name, email address, the exam you choose, lesson progress, saved items, and your test answers and scores. If you use Google login, Google sends us your name and email address.',
+			'lesson progress and saved items. If you use' => 'lesson progress, saved items, and your test answers and scores. If you use',
 			'Lessons you mark as done are saved in your browser. This stays on your device and is not sent to us.' => 'If you are not logged in, lessons you mark as done are saved in your browser and are not sent to us. If you log in, a cookie keeps you logged in, and your progress is saved in your account.',
 			'You can ask us to show, correct or delete your data through the Contact page.' => 'You can change your details or delete your account in your dashboard. You can also ask us to show, correct or delete your data through the Contact page.',
 		)

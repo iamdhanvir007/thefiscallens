@@ -36,18 +36,22 @@ function fl_students_page() {
 			$stats[ $row->user_id ] = $row;
 		}
 	}
+	$tests = array();
+	if ( $users ) {
+		$tests = $wpdb->get_results( 'SELECT user_id, COUNT(*) AS taken, AVG(100 * score / NULLIF(max_score, 0)) AS average FROM ' . fl_attempts_table() . " WHERE finished > 0 AND user_id IN ($ids) GROUP BY user_id", OBJECT_K ); // phpcs:ignore
+	}
 	$exams = fl_exams();
 	$total = (int) $query->get_total();
 	echo '<div class="wrap"><h1>Students</h1><p>' . (int) $total . ( $search ? ' found' : ' in total' ) . '. Please keep these details private.</p>';
 	echo '<form method="get"><input type="hidden" name="page" value="fl-students"><p class="search-box"><label class="screen-reader-text" for="fl-s">Search students</label><input type="search" id="fl-s" name="s" value="' . esc_attr( $search ) . '" placeholder="Name or email"><button class="button">Search</button></p></form>';
-	echo '<table class="widefat striped"><thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Exam</th><th scope="col">Joined</th><th scope="col">Lessons done</th><th scope="col">Last study</th><th scope="col">Account</th></tr></thead><tbody>';
+	echo '<table class="widefat striped"><thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Exam</th><th scope="col">Joined</th><th scope="col">Lessons done</th><th scope="col">Tests taken</th><th scope="col">Average score</th><th scope="col">Last study</th><th scope="col">Account</th></tr></thead><tbody>';
 	foreach ( $users as $user ) {
 		$s    = isset( $stats[ $user->ID ] ) ? $stats[ $user->ID ] : null;
 		$exam = get_user_meta( $user->ID, 'fl_exam', true );
-		echo '<tr><td>' . esc_html( $user->display_name ) . '</td><td>' . esc_html( $user->user_email ) . '</td><td>' . esc_html( isset( $exams[ $exam ] ) ? $exams[ $exam ] : 'Not chosen' ) . '</td><td>' . esc_html( get_date_from_gmt( $user->user_registered, 'j M Y' ) ) . '</td><td>' . (int) ( $s ? $s->done : 0 ) . '</td><td>' . esc_html( $s ? get_date_from_gmt( $s->last, 'j M Y' ) : 'Not yet' ) . '</td><td><a href="' . esc_url( get_edit_user_link( $user->ID ) ) . '">Edit or set password</a></td></tr>';
+		echo '<tr><td>' . esc_html( $user->display_name ) . '</td><td>' . esc_html( $user->user_email ) . '</td><td>' . esc_html( isset( $exams[ $exam ] ) ? $exams[ $exam ] : 'Not chosen' ) . '</td><td>' . esc_html( get_date_from_gmt( $user->user_registered, 'j M Y' ) ) . '</td><td>' . (int) ( $s ? $s->done : 0 ) . '</td><td>' . (int) ( isset( $tests[ $user->ID ] ) ? $tests[ $user->ID ]->taken : 0 ) . '</td><td>' . ( isset( $tests[ $user->ID ] ) ? (int) round( (float) $tests[ $user->ID ]->average ) . '%' : 'No tests' ) . '</td><td>' . esc_html( $s ? get_date_from_gmt( $s->last, 'j M Y' ) : 'Not yet' ) . '</td><td><a href="' . esc_url( get_edit_user_link( $user->ID ) ) . '">Edit or set password</a></td></tr>';
 	}
 	if ( ! $users ) {
-		echo '<tr><td colspan="7">' . ( $search ? 'No student matches this search.' : 'No students yet. They will appear here after they create an account.' ) . '</td></tr>';
+		echo '<tr><td colspan="9">' . ( $search ? 'No student matches this search.' : 'No students yet. They will appear here after they create an account.' ) . '</td></tr>';
 	}
 	echo '</tbody></table>';
 	$links = paginate_links( array( 'base' => add_query_arg( 'paged', '%#%' ), 'format' => '', 'current' => $page, 'total' => max( 1, (int) ceil( $total / 30 ) ) ) );

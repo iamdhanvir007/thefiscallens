@@ -14,6 +14,6 @@ if ( fl_meta( 'fl_questions' ) ) {
 		<?php if ( $facts ) : ?>
 			<dl class="facts"><?php foreach ( $facts as $k => $v ) : ?><div><dt><?php echo esc_html( $k ); ?></dt><dd><?php echo esc_html( $v ); ?></dd></div><?php endforeach; ?></dl>
 		<?php endif; ?>
-		<p class="tags"><span class="tag tag-soon">Coming Soon</span></p>
+		<p class="tags"><?php $open = count( fl_test_papers( get_the_ID() ) ); ?><?php echo $open ? '<span class="tag tag-free">' . esc_html( 1 === $open ? '1 paper open' : "$open papers open" ) . '</span>' : '<span class="tag tag-soon">Coming Soon</span>'; ?></p>
 	</div>
 </article>

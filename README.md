@@ -8,7 +8,7 @@ The WordPress website for The Fiscal Lens: courses, day-wise lessons, free notes
 
 | Folder | What it is |
 |---|---|
-| `fiscal-lens-core/` | WordPress plugin: courses, lessons, notes, question bank, test papers, CSV upload, contact messages, student accounts and progress |
+| `fiscal-lens-core/` | WordPress plugin: courses, lessons, notes, question bank, test papers, CSV upload, contact messages, student accounts and progress, test engine |
 | `fiscal-lens/` | WordPress theme: the design and all page layouts |
 | `docs/mcq-sample.csv` | Sample file for uploading MCQs |
 | `build.sh` | Makes the two zip files to upload to WordPress |
@@ -33,7 +33,7 @@ Open **Fiscal Lens → Login settings** in WordPress and follow the steps there.
 - [x] Phase 1: design and public pages
 - [x] Phase 2: question bank, test papers and CSV upload
 - [x] Phase 3: student login and dashboard
-- [ ] Phase 4: test engine
+- [x] Phase 4: test engine
 - [ ] Phase 5: store and payments (Razorpay test mode first)
 - [ ] Phase 6: AI doubt solver
 - [ ] Phase 7: SEO, security testing and launch

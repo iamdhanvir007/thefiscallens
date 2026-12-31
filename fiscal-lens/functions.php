@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-define( 'FL_THEME_VERSION', '1.2.0' );
+define( 'FL_THEME_VERSION', '1.3.0' );
 
 add_action(
 	'after_setup_theme',
@@ -21,6 +21,13 @@ add_action(
 		$url = get_template_directory_uri() . '/assets/';
 		wp_enqueue_style( 'fiscal-lens', $url . 'main.css', array(), FL_THEME_VERSION );
 		wp_enqueue_script( 'fiscal-lens', $url . 'main.js', array(), FL_THEME_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		if ( is_page( 'my-test' ) ) {
+			wp_enqueue_script( 'fl-test', $url . 'test.js', array(), FL_THEME_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+			if ( fl_core_ok() && fl_current_attempt() && ! fl_current_attempt()->finished ) {
+				wp_dequeue_script( 'fiscal-lens' ); // The test page has no menu.
+				return;
+			}
+		}
 		if ( is_user_logged_in() && function_exists( 'fl_items' ) ) {
 			wp_localize_script( 'fiscal-lens', 'flUser', array( 'ajax' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'fl_save_item' ), 'done' => array_map( 'strval', array_keys( fl_items( 'done' ) ) ) ) );
 		}
@@ -87,7 +94,7 @@ function fl_text( $key ) {
 
 /** The theme and plugin are updated together, plugin first. */
 function fl_core_ok() {
-	return defined( 'FL_CORE_VERSION' ) && version_compare( FL_CORE_VERSION, '1.2.0', '>=' );
+	return defined( 'FL_CORE_VERSION' ) && version_compare( FL_CORE_VERSION, '1.3.0', '>=' );
 }
 
 function fl_show_notices() {
@@ -116,6 +123,63 @@ function fl_save_button() {
 	echo '<button class="btn btn-line" type="button" data-save="' . (int) $id . '" data-on="' . ( $on ? 1 : 0 ) . '">' . ( $on ? 'Saved. Tap to remove' : 'Save for later' ) . '</button>';
 }
 
+/** Question, statements, assertion and reason. Never the answer. */
+function fl_question_text( $q ) {
+	echo '' !== $q['question'] ? '<p class="q-text">' . nl2br( esc_html( $q['question'] ) ) . '</p>' : '';
+	if ( $q['statements'] ) {
+		echo '<ol class="q-list">';
+		foreach ( $q['statements'] as $line ) {
+			echo '<li>' . esc_html( $line ) . '</li>';
+		}
+		echo '</ol>';
+	}
+	foreach ( array( 'assertion' => 'Assertion (A)', 'reason' => 'Reason (R)' ) as $key => $label ) {
+		echo '' !== $q[ $key ] ? '<p class="q-text"><strong>' . esc_html( $label ) . ':</strong> ' . nl2br( esc_html( $q[ $key ] ) ) . '</p>' : '';
+	}
+}
+
+/** Start button for a paper or a lesson's MCQs. A running test shows "Continue". */
+function fl_start_button( $id, $label = 'Start', $style = 'btn-orange' ) {
+	if ( ! fl_test_source( $id ) ) {
+		return;
+	}
+	if ( ! is_user_logged_in() ) {
+		echo '<a class="btn ' . esc_attr( $style ) . '" rel="nofollow" href="' . esc_url( fl_login_url( '', get_permalink() ) ) . '">Log in to start</a>';
+		return;
+	}
+	foreach ( fl_attempts() as $t ) {
+		if ( $t->source_id === (int) $id && ! $t->finished ) {
+			echo '<a class="btn ' . esc_attr( $style ) . '" href="' . esc_url( fl_test_url( $t->id ) ) . '">Continue</a>';
+			return;
+		}
+	}
+	echo '<form class="start" method="post" action="' . esc_url( fl_test_url() ) . '" data-busy="Please wait…"><input type="hidden" name="fl_start" value="' . (int) $id . '">';
+	wp_nonce_field( 'fl_start', 'fl_nonce', false );
+	echo '<button class="btn ' . esc_attr( $style ) . '">' . esc_html( $label ) . '</button></form>';
+}
+/** The student's latest finished attempt of a paper or lesson. */
+function fl_last_attempt( $id ) {
+	foreach ( fl_attempts() as $t ) {
+		if ( $t->source_id === (int) $id && $t->finished ) {
+			return $t;
+		}
+	}
+	return null;
+}
+function fl_last_score( $id ) {
+	$t = fl_last_attempt( $id );
+	if ( $t ) {
+		echo '<a class="last-score" href="' . esc_url( fl_test_url( $t->id ) ) . '">Last score: ' . esc_html( fl_points( $t->score ) . ' out of ' . fl_number( $t->max_score ) ) . '</a>';
+	}
+}
+function fl_topic_list( $topics ) {
+	echo '<ul class="topics">';
+	foreach ( $topics as $name => list( $right, $asked ) ) {
+		echo '<li><span>' . esc_html( $name ) . '</span><b>' . (int) $right . ' of ' . (int) $asked . ' correct</b><progress max="' . (int) $asked . '" value="' . (int) $right . '" aria-hidden="true"></progress></li>';
+	}
+	echo '</ul>';
+}
+
 function fl_social() {
 	return array(
 		'youtube'   => array( 'YouTube', 'https://youtube.com/@The_FiscalLens', '@the_fiscallens', 'Full video lectures and the 30-day series', 'Open YouTube' ),
@@ -138,7 +202,7 @@ function fl_is_current( $path ) {
 		return is_front_page();
 	}
 	if ( '/login/' === $path ) {
-		return is_page( array( 'login', 'dashboard' ) );
+		return is_page( array( 'login', 'dashboard', 'my-test' ) );
 	}
 	return '/blog/' === $path ? ( is_home() || is_singular( 'post' ) ) : is_page( trim( $path, '/' ) );
 }
@@ -271,6 +335,7 @@ function fl_archive( $title, $text, $path, $card, $grid, $search = false ) {
 	get_header();
 	fl_page_head( $title, $text );
 	echo '<div class="wrap section">';
+	echo fl_start_problem() ? '<p class="notice bad" role="alert">' . esc_html( fl_start_problem() ) . '</p>' : '';
 	fl_filters( $path, $search );
 	if ( have_posts() ) {
 		echo '<div class="' . esc_attr( $grid ) . '">';

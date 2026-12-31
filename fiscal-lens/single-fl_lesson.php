@@ -27,8 +27,14 @@ fl_page_head( fl_title(), $unit . ' ' . fl_meta( 'fl_number' ), $course ? '<a cl
 			<?php echo fl_placeholder_tag(); // phpcs:ignore ?>
 		</div>
 		<section class="prose"><h2>About this lesson</h2><?php the_content(); ?></section>
-		<section><h2>Practice MCQs</h2><?php $mcqs = function_exists( 'fl_get_question_ids' ) ? count( fl_get_question_ids( get_the_ID() ) ) : 0; ?>
-			<p class="none"><?php echo $mcqs ? esc_html( 1 === $mcqs ? '1 practice question is ready. It opens soon.' : "$mcqs practice questions are ready. They open soon." ) : 'Practice questions for this lesson are coming soon.'; ?></p></section>
+		<section id="practice"><h2>Practice MCQs</h2><?php $mcqs = fl_test_source( get_the_ID() ); ?>
+			<?php if ( fl_start_problem() ) : ?><p class="notice bad" role="alert"><?php echo esc_html( fl_start_problem() ); ?></p><?php endif; ?>
+			<?php if ( $mcqs ) : ?>
+				<p><?php echo esc_html( 1 === count( $mcqs['ids'] ) ? '1 question.' : count( $mcqs['ids'] ) . ' questions.' ); ?> No timer and no negative marking. Answers and explanations are shown after you submit.</p>
+				<div class="practice"><?php fl_start_button( get_the_ID(), fl_last_attempt( get_the_ID() ) ? 'Practise again' : 'Start practice', 'btn-navy' ); ?><?php fl_last_score( get_the_ID() ); ?></div>
+			<?php else : ?>
+				<p class="none">Practice questions for this lesson are coming soon.</p>
+			<?php endif; ?></section>
 	</div>
 	<aside class="side"><div class="panel">
 		<h2 class="h3">Study material</h2>

@@ -56,6 +56,17 @@ if ( '' === $show ) :
 		<p><strong data-device-text></strong> Add them to your account?</p>
 		<p class="actions"><button class="btn btn-navy btn-small" type="button" data-device-add>Add to my account</button><button class="btn btn-line btn-small" type="button" data-device-no>No, remove them</button></p>
 	</div>
+	<?php
+	foreach ( fl_attempts() as $t ) :
+		if ( $t->finished || ! $t->ends ) {
+			continue;
+		}
+		?>
+		<section class="continue">
+			<div><h2>Your test is running</h2><p class="continue-title"><?php echo esc_html( $t->title ); ?></p><p>Time left: <?php echo esc_html( fl_duration( $t->ends - time() ) ); ?></p></div>
+			<a class="btn btn-orange" href="<?php echo esc_url( fl_test_url( $t->id ) ); ?>">Continue test</a>
+		</section>
+	<?php endforeach; ?>
 	<?php if ( $next ) : ?>
 		<section class="continue">
 			<div><h2>Continue learning</h2>
@@ -80,7 +91,17 @@ if ( '' === $show ) :
 			?>
 		<?php endif; ?>
 	</section>
-	<section class="dash-part"><h2>Weak topics</h2><p class="none">After you take a mock test, the topics you need to practise will appear here. Tests open soon.</p></section>
+	<section class="dash-part"><h2>Weak topics</h2>
+		<?php $weak = fl_weak_topics(); ?>
+		<?php if ( $weak ) : ?>
+			<p>You got less than 60% right in these topics. Read them again, then retake a test.</p>
+			<?php fl_topic_list( $weak ); ?>
+		<?php elseif ( array_filter( wp_list_pluck( fl_attempts(), 'finished' ) ) ) : ?>
+			<p class="none">No weak topics right now. A topic appears here when you get less than 60% right in at least 3 questions.</p>
+		<?php else : ?>
+			<p class="none">After you take a mock test, the topics you need to practise will appear here.</p>
+		<?php endif; ?>
+	</section>
 	<?php
 elseif ( 'saved' === $show ) :
 	$ids   = array_keys( fl_items( 'saved' ) );
@@ -97,7 +118,18 @@ elseif ( 'saved' === $show ) :
 		fl_empty( 'Nothing saved yet', 'Press "Save for later" on a lesson or note, and it will appear here.', '/notes/', 'See free notes' );
 	}
 elseif ( 'tests' === $show ) :
-	fl_empty( 'No tests taken yet', 'Your scores and past tests will appear here. Tests open soon.', '/tests/', 'See mock tests' );
+	$tests = fl_attempts( 0, 100 );
+	if ( $tests ) {
+		echo '<ul class="lesson-list history">';
+		foreach ( $tests as $t ) {
+			echo '<li><a href="' . esc_url( fl_test_url( $t->id ) ) . '"><span class="lesson-name">' . esc_html( $t->title ) . '<span class="meta">' . esc_html( wp_date( 'j M Y, g:i a', $t->started ) ) . '</span></span>';
+			echo $t->finished ? '<b class="history-score">' . esc_html( fl_points( $t->score ) . ' / ' . fl_number( $t->max_score ) ) . '</b>' : '<span class="btn btn-orange btn-small">Continue</span>';
+			echo '</a></li>';
+		}
+		echo '</ul>';
+	} else {
+		fl_empty( 'No tests taken yet', 'Your scores and past tests will appear here.', '/tests/', 'See mock tests' );
+	}
 elseif ( 'purchases' === $show ) :
 	fl_empty( 'No purchases yet', 'Books and PDFs you buy will appear here to download. The store opens soon.', '/store/', 'See the store' );
 else :

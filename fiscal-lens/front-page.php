@@ -76,8 +76,9 @@ $free   = get_posts( array( 'post_type' => 'fl_test', 'numberposts' => 1, 'meta_
 				$count = (int) fl_meta( 'fl_questions', $free[0]->ID );
 				echo $count ? esc_html( "Each paper has $count MCQs. " ) : '';
 				?>
-				The first free paper is coming soon.</p>
-				<a class="btn btn-navy" href="<?php echo esc_url( get_permalink( $free[0] ) ); ?>">See test details</a>
+				<?php $open = fl_test_papers( $free[0]->ID ); ?>
+				<?php echo $open ? 'Take it with a timer, then see your score and explanations.' : 'The first free paper is coming soon.'; ?></p>
+				<a class="btn btn-navy" href="<?php echo esc_url( get_permalink( $free[0] ) ); ?>"><?php echo $open ? 'Take the test' : 'See test details'; ?></a>
 			<?php else : ?>
 				<p>The first free mock test is coming soon.</p>
 			<?php endif; ?>
