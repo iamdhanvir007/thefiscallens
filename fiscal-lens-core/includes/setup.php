@@ -35,6 +35,8 @@ function fl_start_page() {
 		'post-new.php?post_type=fl_note'         => array( 'Add free notes', 'upload a PDF and choose the exam and subject' ),
 		'admin.php?page=fl-upload'               => array( 'Upload MCQs', 'add up to 300 questions from one CSV file' ),
 		'post-new.php?post_type=fl_announcement' => array( 'Add an announcement', 'it appears on the home page' ),
+		'admin.php?page=fl-students'             => array( 'See your students', 'names, exams and lessons done' ),
+		'admin.php?page=fl-login'                => array( 'Turn on Google login', 'step-by-step guide' ),
 		'post-new.php'                           => array( 'Write a blog post', 'it appears on the Blog page' ),
 		'edit.php?post_type=fl_message'          => array( 'Read messages', 'from your contact form' ),
 		'customize.php'                          => array( 'Change the home page text', 'under Home page text. You can also replace the logo under Site Identity' ),
@@ -133,6 +135,7 @@ function fl_run_setup() {
 	foreach ( $pages as $slug => list( $title, $content ) ) {
 		$ids[ $slug ] = fl_add( 'page', $title, $slug, array( 'post_content' => $content ) );
 	}
+	fl_update_privacy_text();
 	update_option( 'show_on_front', 'page' );
 	update_option( 'page_on_front', $ids['home'] );
 	update_option( 'page_for_posts', $ids['blog'] );

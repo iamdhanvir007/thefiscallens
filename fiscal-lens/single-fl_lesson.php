@@ -23,6 +23,7 @@ fl_page_head( fl_title(), $unit . ' ' . fl_meta( 'fl_number' ), $course ? '<a cl
 		<?php endif; ?>
 		<div class="lesson-tools">
 			<button class="btn btn-navy" type="button" data-mark="<?php the_ID(); ?>" aria-pressed="false" hidden>Mark as done</button>
+			<?php fl_save_button(); ?>
 			<?php echo fl_placeholder_tag(); // phpcs:ignore ?>
 		</div>
 		<section class="prose"><h2>About this lesson</h2><?php the_content(); ?></section>

@@ -1,0 +1,145 @@
+<?php
+$user  = wp_get_current_user();
+$tabs  = array( '' => 'Home', 'saved' => 'Saved', 'tests' => 'Tests', 'purchases' => 'Purchases', 'account' => 'Account' );
+$show  = isset( $_GET['show'] ) ? sanitize_key( $_GET['show'] ) : ''; // phpcs:ignore
+$show  = isset( $tabs[ $show ] ) ? $show : '';
+$first = strtok( $user->display_name, ' ' );
+get_header();
+fl_page_head( '' === $show ? 'Hello, ' . $first : $tabs[ $show ] );
+$form = function ( $name ) use ( $show ) {
+	echo '<form class="form" method="post" action="' . esc_url( add_query_arg( 'show', $show ? $show : false, home_url( '/dashboard/' ) ) ) . '" data-busy="Please wait…"><input type="hidden" name="fl_form" value="' . esc_attr( $name ) . '">';
+	wp_nonce_field( 'fl_' . $name, 'fl_nonce', false );
+};
+
+if ( fl_needs_agreement() ) :
+	?>
+	<div class="wrap section"><div class="account-box panel">
+		<h2>One last step</h2>
+		<?php
+		fl_show_notices();
+		$form( 'agree' );
+		fl_exam_field( '' );
+		fl_agree_field();
+		?>
+		<button class="btn btn-orange btn-wide">Continue</button></form>
+		<p class="account-links"><a href="<?php echo esc_url( wp_logout_url() ); ?>">Log out</a></p>
+	</div></div>
+	<?php
+	get_footer();
+	return;
+endif;
+?>
+<nav class="dash-tabs" aria-label="Dashboard"><div class="wrap">
+	<?php foreach ( $tabs as $key => $label ) : ?>
+		<a href="<?php echo esc_url( $key ? add_query_arg( 'show', $key, home_url( '/dashboard/' ) ) : home_url( '/dashboard/' ) ); ?>"<?php echo $key === $show ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
+	<?php endforeach; ?>
+</div></nav>
+<div class="wrap section">
+<?php
+fl_show_notices();
+if ( get_transient( 'fl_linked_' . $user->ID ) ) {
+	delete_transient( 'fl_linked_' . $user->ID );
+	echo '<p class="notice" role="status">Your Google account is linked. For safety, the old password no longer works. Use Google to log in, or choose a new password with "Forgot password".</p>';
+}
+
+if ( '' === $show ) :
+	$courses = fl_my_courses();
+	$next    = null;
+	foreach ( $courses as $id => $c ) {
+		if ( $c['next'] ) {
+			$next = array( $id, $c['next'] );
+			break;
+		}
+	}
+	?>
+	<div class="panel device" data-device hidden>
+		<p><strong data-device-text></strong> Add them to your account?</p>
+		<p class="actions"><button class="btn btn-navy btn-small" type="button" data-device-add>Add to my account</button><button class="btn btn-line btn-small" type="button" data-device-no>No, remove them</button></p>
+	</div>
+	<?php if ( $next ) : ?>
+		<section class="continue">
+			<div><h2>Continue learning</h2>
+			<p class="continue-title"><?php echo esc_html( ( fl_meta( 'fl_unit', $next[0] ) ? fl_meta( 'fl_unit', $next[0] ) : 'Lesson' ) . ' ' . $next[1][0] . ': ' . fl_title( $next[1][1]->ID ) ); ?></p>
+			<p><?php echo esc_html( fl_title( $next[0] ) ); ?></p></div>
+			<a class="btn btn-orange" href="<?php echo esc_url( get_permalink( $next[1][1] ) ); ?>">Continue</a>
+		</section>
+	<?php endif; ?>
+	<section class="dash-part"><h2>My courses</h2>
+		<?php if ( $courses ) : ?>
+			<div class="grid-3">
+			<?php foreach ( $courses as $id => $c ) : ?>
+				<article class="card"><div class="card-body"><h3><a class="cover" href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( fl_title( $id ) ); ?></a></h3>
+				<p class="meta"><?php echo (int) $c['done']; ?> of <?php echo (int) $c['total']; ?> open lessons done</p>
+				<progress max="<?php echo (int) $c['total']; ?>" value="<?php echo (int) $c['done']; ?>" aria-label="Lessons done"></progress></div></article>
+			<?php endforeach; ?>
+			</div>
+		<?php else : ?>
+			<?php
+			$exam = get_user_meta( $user->ID, 'fl_exam', true );
+			fl_empty( 'Your courses will appear here', 'Open any lesson to start. We will remember where you stopped.', $exam ? '/courses/?exam=' . $exam : '/courses/', 'Choose a course' );
+			?>
+		<?php endif; ?>
+	</section>
+	<section class="dash-part"><h2>Weak topics</h2><p class="none">After you take a mock test, the topics you need to practise will appear here. Tests open soon.</p></section>
+	<?php
+elseif ( 'saved' === $show ) :
+	$ids   = array_keys( fl_items( 'saved' ) );
+	$query = $ids ? new WP_Query( array( 'post_type' => array( 'fl_lesson', 'fl_note' ), 'post__in' => $ids, 'orderby' => 'post__in', 'posts_per_page' => 200, 'no_found_rows' => true ) ) : null;
+	if ( $query && $query->have_posts() ) {
+		echo '<div class="stack">';
+		while ( $query->have_posts() ) {
+			$query->the_post();
+			get_template_part( 'template-parts/card-' . ( 'fl_note' === get_post_type() ? 'note' : 'lesson' ) );
+		}
+		echo '</div>';
+		wp_reset_postdata();
+	} else {
+		fl_empty( 'Nothing saved yet', 'Press "Save for later" on a lesson or note, and it will appear here.', '/notes/', 'See free notes' );
+	}
+elseif ( 'tests' === $show ) :
+	fl_empty( 'No tests taken yet', 'Your scores and past tests will appear here. Tests open soon.', '/tests/', 'See mock tests' );
+elseif ( 'purchases' === $show ) :
+	fl_empty( 'No purchases yet', 'Books and PDFs you buy will appear here to download. The store opens soon.', '/store/', 'See the store' );
+else :
+	$has = get_user_meta( $user->ID, 'fl_has_password', true );
+	if ( isset( $_GET['changed'] ) ) { // phpcs:ignore
+		echo '<p class="notice good" role="status">Your password is changed. Other devices are logged out.</p>';
+	}
+	?>
+	<div class="account-parts">
+		<section class="panel"><h2>Your details</h2>
+			<?php $form( 'details' ); ?>
+				<label>Your name<input name="fl_name" required maxlength="60" autocomplete="name" value="<?php echo esc_attr( $user->display_name ); ?>"></label>
+				<p>Email address<br><strong><?php echo esc_html( $user->user_email ); ?></strong></p>
+				<?php fl_exam_field( get_user_meta( $user->ID, 'fl_exam', true ) ); ?>
+				<button class="btn btn-navy">Save</button>
+			</form>
+		</section>
+		<?php if ( ! fl_is_staff() ) : ?>
+		<section class="panel"><h2>Password</h2>
+			<?php if ( $has ) : ?>
+				<?php $form( 'password' ); ?>
+					<label>Current password<input type="password" name="fl_current" required autocomplete="current-password"></label>
+					<label>New password<input type="password" name="fl_password" required minlength="8" autocomplete="new-password"></label>
+					<button class="btn btn-navy">Change password</button>
+				</form>
+			<?php else : ?>
+				<p>You log in with Google, so you do not need a password here.</p>
+			<?php endif; ?>
+		</section>
+		<section class="panel"><h2>Delete account</h2>
+			<details><summary>Delete my account and progress</summary>
+			<p>This removes your account, progress and saved items for ever. It cannot be undone.</p>
+			<?php $form( 'delete' ); ?>
+				<?php if ( $has ) : ?><label>Current password<input type="password" name="fl_current" required autocomplete="current-password"></label><?php endif; ?>
+				<label>Type DELETE<input name="fl_word" required autocomplete="off"></label>
+				<button class="btn btn-line">Delete my account</button>
+			</form></details>
+		</section>
+		<?php endif; ?>
+		<p><a class="btn btn-line" href="<?php echo esc_url( wp_logout_url() ); ?>">Log out</a></p>
+	</div>
+	<?php
+endif;
+echo '</div>';
+get_footer();

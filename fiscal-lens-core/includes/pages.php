@@ -20,6 +20,7 @@ return array(
 	'home'          => array( 'Home', '' ),
 	'blog'          => array( 'Blog', '' ),
 	'login'         => array( 'Student account', '' ),
+	'dashboard'     => array( 'My dashboard', '' ),
 	'contact'       => array( 'Contact', $p( 'Ask about a course, notes or a mock test. You can also message us on Instagram or Telegram.' ) ),
 	'about'         => array(
 		'About',

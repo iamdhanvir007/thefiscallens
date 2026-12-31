@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-define( 'FL_THEME_VERSION', '1.1.0' );
+define( 'FL_THEME_VERSION', '1.2.0' );
 
 add_action(
 	'after_setup_theme',
@@ -21,6 +21,9 @@ add_action(
 		$url = get_template_directory_uri() . '/assets/';
 		wp_enqueue_style( 'fiscal-lens', $url . 'main.css', array(), FL_THEME_VERSION );
 		wp_enqueue_script( 'fiscal-lens', $url . 'main.js', array(), FL_THEME_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		if ( is_user_logged_in() && function_exists( 'fl_items' ) ) {
+			wp_localize_script( 'fiscal-lens', 'flUser', array( 'ajax' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'fl_save_item' ), 'done' => array_map( 'strval', array_keys( fl_items( 'done' ) ) ) ) );
+		}
 	}
 );
 
@@ -46,8 +49,8 @@ remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
 add_action(
 	'admin_notices',
 	function () {
-		if ( ! defined( 'FL_CORE_VERSION' ) ) {
-			echo '<div class="notice notice-error"><p><strong>One more step:</strong> The Fiscal Lens theme needs the "Fiscal Lens Core" plugin. Go to Plugins, then Add Plugin, then Upload Plugin.</p></div>';
+		if ( ! fl_core_ok() ) {
+			echo '<div class="notice notice-error"><p><strong>One more step:</strong> The Fiscal Lens theme needs the newest "Fiscal Lens Core" plugin. Go to Plugins, then Add Plugin, then Upload Plugin.</p></div>';
 		}
 	}
 );
@@ -55,7 +58,7 @@ add_action(
 add_action(
 	'template_redirect',
 	function () {
-		if ( ! defined( 'FL_CORE_VERSION' ) ) {
+		if ( ! fl_core_ok() ) {
 			wp_die( 'This website is being set up. Please come back soon.', 'Coming soon', array( 'response' => 503 ) );
 		}
 	}
@@ -82,6 +85,37 @@ function fl_text( $key ) {
 	return get_theme_mod( $key, fl_text_defaults()[ $key ][1] );
 }
 
+/** The theme and plugin are updated together, plugin first. */
+function fl_core_ok() {
+	return defined( 'FL_CORE_VERSION' ) && version_compare( FL_CORE_VERSION, '1.2.0', '>=' );
+}
+
+function fl_show_notices() {
+	foreach ( fl_notice() as list( $text, $good ) ) {
+		echo '<p class="notice ' . ( $good ? 'good' : 'bad' ) . '" role="' . ( $good ? 'status' : 'alert' ) . '">' . esc_html( $text ) . '</p>';
+	}
+}
+function fl_exam_field( $chosen ) {
+	echo '<label>Your exam (optional)<select name="fl_exam"><option value="">Choose later</option>';
+	foreach ( fl_exams() as $slug => $name ) {
+		echo '<option value="' . esc_attr( $slug ) . '"' . selected( $chosen, $slug, false ) . '>' . esc_html( $name ) . '</option>';
+	}
+	echo '</select></label>';
+}
+function fl_agree_field() {
+	echo '<label class="tick"><input type="checkbox" name="fl_agree" value="1" required><span>I am 18 or older, or my parent or guardian has given permission. I agree to the <a href="' . esc_url( home_url( '/terms/' ) ) . '" target="_blank">Terms</a> and <a href="' . esc_url( home_url( '/privacy/' ) ) . '" target="_blank">Privacy Policy</a>.</span></label>';
+}
+/** "Save for later" on lessons and notes. */
+function fl_save_button() {
+	$id = get_the_ID();
+	if ( ! is_user_logged_in() ) {
+		echo '<a class="btn btn-line" rel="nofollow" href="' . esc_url( fl_login_url( '', get_permalink() ) ) . '">Log in to save</a>';
+		return;
+	}
+	$on = isset( fl_items( 'saved' )[ $id ] );
+	echo '<button class="btn btn-line" type="button" data-save="' . (int) $id . '" data-on="' . ( $on ? 1 : 0 ) . '">' . ( $on ? 'Saved. Tap to remove' : 'Save for later' ) . '</button>';
+}
+
 function fl_social() {
 	return array(
 		'youtube'   => array( 'YouTube', 'https://youtube.com/@The_FiscalLens', '@the_fiscallens', 'Full video lectures and the 30-day series', 'Open YouTube' ),
@@ -102,6 +136,9 @@ function fl_is_current( $path ) {
 	}
 	if ( '/' === $path ) {
 		return is_front_page();
+	}
+	if ( '/login/' === $path ) {
+		return is_page( array( 'login', 'dashboard' ) );
 	}
 	return '/blog/' === $path ? ( is_home() || is_singular( 'post' ) ) : is_page( trim( $path, '/' ) );
 }

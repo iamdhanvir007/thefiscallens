@@ -39,7 +39,7 @@ fl_page_head( fl_title(), implode( ' / ', array_filter( array( fl_terms( 'fl_exa
 					<h2 class="h3">Your progress</h2>
 					<p><span data-done>0</span> of <?php echo count( $lessons ); ?> open lessons done</p>
 					<progress max="<?php echo count( $lessons ); ?>" value="0" aria-label="Lessons done"></progress>
-					<p class="small">Saved on this device only.</p>
+					<p class="small"><?php if ( is_user_logged_in() ) : ?>Saved in your account.<?php else : ?>Saved on this device only. <a href="<?php echo esc_url( fl_login_url( '', get_permalink() ) ); ?>" rel="nofollow">Log in</a> to save it everywhere.<?php endif; ?></p>
 				</div>
 				<a class="btn btn-orange btn-wide" href="<?php echo esc_url( get_permalink( reset( $lessons ) ) ); ?>" data-continue>Start with <?php echo esc_html( $unit . ' ' . key( $lessons ) ); ?></a>
 			<?php else : ?>

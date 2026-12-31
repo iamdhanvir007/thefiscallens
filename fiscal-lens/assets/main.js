@@ -44,13 +44,28 @@
 		});
 	});
 
-	// Progress, kept on this device until student login opens
-	var KEY = 'fl-done', done = [], canSave = true;
+	// Progress: in the account when logged in, otherwise on this device
+	var KEY = 'fl-done', done = [], canSave = true, me = window.flUser;
 	try {
 		done = JSON.parse(localStorage.getItem(KEY)) || [];
 		if (!Array.isArray(done)) { done = []; }
 		localStorage.setItem(KEY, JSON.stringify(done));
 	} catch (e) { canSave = false; done = []; }
+	var device = done;
+	if (me) { done = me.done; canSave = true; }
+	var send = function (kind, ids, on) {
+		var body = new URLSearchParams({ action: 'fl_save', _ajax_nonce: me.nonce, kind: kind, ids: ids.join(','), on: on ? '1' : '' });
+		return fetch(me.ajax, { method: 'POST', body: body, credentials: 'same-origin' }).then(function (r) { if (!r.ok) { throw new Error(); } });
+	};
+	// One saving button at a time; the page shows only what was really saved
+	var press = function (b, kind, id, on, after) {
+		b.disabled = true;
+		b.textContent = 'Saving…';
+		send(kind, [id], on).then(function () { b.disabled = false; after(true); }, function () {
+			b.disabled = false; after(false);
+			b.textContent = 'Not saved. Tap to try again';
+		});
+	};
 	var isDone = function (id) { return done.indexOf(String(id)) !== -1; };
 
 	all('a[data-lesson]').forEach(function (a) {
@@ -72,9 +87,38 @@
 		draw();
 		mark.addEventListener('click', function () {
 			var id = mark.dataset.mark;
-			done = isDone(id) ? done.filter(function (x) { return x !== id; }) : done.concat(id);
+			var next = isDone(id) ? done.filter(function (x) { return x !== id; }) : done.concat(id);
+			if (me) {
+				press(mark, 'done', id, !isDone(id), function (ok) { if (ok) { done = next; } draw(); });
+				return;
+			}
+			done = next;
 			localStorage.setItem(KEY, JSON.stringify(done));
 			draw();
+		});
+	}
+
+	all('[data-save]').forEach(function (b) {
+		b.addEventListener('click', function () {
+			var on = b.dataset.on !== '1';
+			press(b, 'saved', b.dataset.save, on, function (ok) {
+				if (ok) { b.dataset.on = on ? '1' : '0'; }
+				b.textContent = b.dataset.on === '1' ? 'Saved. Tap to remove' : 'Save for later';
+			});
+		});
+	});
+
+	// Dashboard: offer lessons marked on this device before login
+	var offer = document.querySelector('[data-device]'), extra = me ? device.filter(function (id) { return !isDone(id); }) : [];
+	if (offer && extra.length) {
+		var forget = function () { try { localStorage.removeItem(KEY); } catch (e) { /* nothing to remove */ } };
+		offer.querySelector('[data-device-text]').textContent = extra.length + (extra.length === 1 ? ' lesson was' : ' lessons were') + ' marked as done on this device before you logged in.';
+		offer.hidden = false;
+		offer.querySelector('[data-device-no]').addEventListener('click', function () { forget(); offer.hidden = true; });
+		offer.querySelector('[data-device-add]').addEventListener('click', function (e) {
+			var b = e.target;
+			b.disabled = true;
+			send('done', extra, true).then(function () { forget(); location.reload(); }, function () { b.disabled = false; b.textContent = 'Not saved. Try again'; });
 		});
 	}
 

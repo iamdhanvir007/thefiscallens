@@ -27,7 +27,7 @@
 </footer>
 <nav class="tabs" aria-label="Quick links">
 	<?php foreach ( array( '/' => array( 'Home', 'home' ), '/courses/' => array( 'Courses', 'courses' ), '/tests/' => array( 'Tests', 'tests' ), '/notes/' => array( 'Notes', 'notes' ), '/login/' => array( 'Account', 'account' ) ) as $path => list( $label, $icon ) ) : ?>
-		<a href="<?php echo esc_url( home_url( $path ) ); ?>"<?php echo fl_is_current( $path ) ? ' aria-current="page"' : ''; ?>><?php echo fl_icon( $icon ); // phpcs:ignore ?><?php echo esc_html( $label ); ?></a>
+		<a href="<?php echo esc_url( home_url( '/login/' === $path && is_user_logged_in() ? '/dashboard/' : $path ) ); ?>"<?php echo fl_is_current( $path ) ? ' aria-current="page"' : ''; ?>><?php echo fl_icon( $icon ); // phpcs:ignore ?><?php echo esc_html( $label ); ?></a>
 	<?php endforeach; ?>
 </nav>
 <?php wp_footer(); ?>
