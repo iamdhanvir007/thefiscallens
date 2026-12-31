@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-define( 'FL_THEME_VERSION', '1.3.0' );
+define( 'FL_THEME_VERSION', '1.4.0' );
 
 add_action(
 	'after_setup_theme',
@@ -21,6 +21,9 @@ add_action(
 		$url = get_template_directory_uri() . '/assets/';
 		wp_enqueue_style( 'fiscal-lens', $url . 'main.css', array(), FL_THEME_VERSION );
 		wp_enqueue_script( 'fiscal-lens', $url . 'main.js', array(), FL_THEME_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		if ( is_singular( 'fl_product' ) && is_user_logged_in() ) {
+			wp_enqueue_script( 'fl-store', $url . 'store.js', array(), FL_THEME_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		}
 		if ( is_page( 'my-test' ) ) {
 			wp_enqueue_script( 'fl-test', $url . 'test.js', array(), FL_THEME_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 			if ( fl_core_ok() && fl_current_attempt() && ! fl_current_attempt()->finished ) {
@@ -94,7 +97,7 @@ function fl_text( $key ) {
 
 /** The theme and plugin are updated together, plugin first. */
 function fl_core_ok() {
-	return defined( 'FL_CORE_VERSION' ) && version_compare( FL_CORE_VERSION, '1.3.0', '>=' );
+	return defined( 'FL_CORE_VERSION' ) && version_compare( FL_CORE_VERSION, '1.4.0', '>=' );
 }
 
 function fl_show_notices() {
@@ -248,8 +251,16 @@ function fl_placeholder_tag( $id = 0 ) {
 
 function fl_access_tag( $id = 0 ) {
 	$names  = array( 'free' => 'Free', 'paid' => 'Paid', 'soon' => 'Coming Soon' );
+	$id     = $id ? $id : get_the_ID();
 	$access = fl_meta( 'fl_access', $id );
-	$access = isset( $names[ $access ] ) ? $access : 'soon';
+	if ( 'fl_product' === get_post_type( $id ) ) {
+		$access = fl_product_state( $id )['state'];
+		if ( 'paid' === $access ) {
+			return '<span class="tag tag-paid">' . esc_html( fl_rupees( fl_price( $id ) ) ) . '</span>';
+		}
+	} elseif ( 'free' !== $access ) {
+		$access = 'soon';
+	}
 	return '<span class="tag tag-' . $access . '">' . $names[ $access ] . '</span>';
 }
 

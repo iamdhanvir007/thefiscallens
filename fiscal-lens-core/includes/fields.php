@@ -3,14 +3,13 @@ defined( 'ABSPATH' ) || exit;
 
 /** Simple form fields shown under each item: name => [ label, type, help ]. */
 function fl_fields( $type ) {
-	$access = array( 'Access', array( 'soon' => 'Coming Soon', 'free' => 'Free', 'paid' => 'Paid' ), 'Prices and payments are added in the store phase.' );
 	$sample = array( 'This is placeholder content', 'check', 'Shows a "Placeholder" label to visitors. Untick it when your real content is in.' );
 	$all    = array(
 		'fl_course'       => array(
 			'fl_planned'     => array( 'Planned number of lessons', 'number', 'Example: 30. Leave empty if not decided.' ),
 			'fl_unit'        => array( 'Lessons are called', array( 'Day' => 'Day', 'Lecture' => 'Lecture', 'Chapter' => 'Chapter' ), '' ),
 			'fl_bonus'       => array( 'Bonus included', 'text', 'Example: J&K Economy and Budget.' ),
-			'fl_access'      => $access,
+			'fl_access'      => array( 'Access', array( 'soon' => 'Coming Soon', 'free' => 'Free' ), '' ),
 			'fl_featured'    => array( 'Show on the home page', 'check', '' ),
 			'fl_placeholder' => $sample,
 		),
@@ -41,8 +40,9 @@ function fl_fields( $type ) {
 		),
 		'fl_product'      => array(
 			'fl_kind'        => array( 'Type', array( 'Book' => 'Book', 'PDF' => 'PDF', 'Ebook' => 'Ebook' ), '' ),
-			'fl_access'      => $access,
-			'fl_no_price'    => array( 'Never sell this item', 'check', 'Keep this ticked for the Indian Atlas. It can then only be Free or Coming Soon.' ),
+			'fl_access'      => array( 'Access', array( 'soon' => 'Coming Soon', 'free' => 'Free', 'paid' => 'Paid' ), 'Free items need a file. Paid items need a file and a price.' ),
+			'fl_price'       => array( 'Price in rupees', 'price', 'Used only for Paid items. Example: 199. Only you set prices.' ),
+			'fl_no_price'    => array( 'Never sell this item', 'check', 'Keep this ticked for the Indian Atlas. It can then never have a price.' ),
 			'fl_placeholder' => $sample,
 		),
 		'fl_announcement' => array(
@@ -85,9 +85,9 @@ function fl_render_fields( $post ) {
 		} elseif ( 'check' === $kind ) {
 			echo "<input type='checkbox' value='1' $attr" . checked( $value, '1', false ) . '>'; // phpcs:ignore
 		} else {
-			$input = 'file' === $kind ? 'url' : ( 'decimal' === $kind ? 'number' : $kind );
-			$attr .= 'decimal' === $kind ? ' step="0.01" max="100"' : '';
-			echo '<input type="' . esc_attr( $input ) . '" class="' . ( in_array( $kind, array( 'number', 'decimal' ), true ) ? 'small-text' : 'regular-text' ) . '" min="0" value="' . esc_attr( $value ) . '" ' . $attr . '>'; // phpcs:ignore
+			$input = 'file' === $kind ? 'url' : ( in_array( $kind, array( 'decimal', 'price' ), true ) ? 'number' : $kind );
+			$attr .= 'decimal' === $kind ? ' step="0.01" max="100"' : ( 'price' === $kind ? ' step="0.01" max="500000" style="width:110px"' : '' );
+			echo '<input type="' . esc_attr( $input ) . '" class="' . ( in_array( $kind, array( 'number', 'decimal', 'price' ), true ) ? 'small-text' : 'regular-text' ) . '" min="0" value="' . esc_attr( $value ) . '" ' . $attr . '>'; // phpcs:ignore
 			if ( 'file' === $kind ) {
 				echo ' <button type="button" class="button fl-pick" data-for="' . esc_attr( $name ) . '">Choose or upload file</button>';
 			}
@@ -130,6 +130,8 @@ add_action(
 				$value = '' === $raw ? '' : (string) absint( $raw );
 			} elseif ( 'decimal' === $kind ) {
 				$value = is_numeric( $raw ) ? (string) min( 100, round( abs( (float) $raw ), 2 ) ) : '';
+			} elseif ( 'price' === $kind ) {
+				$value = is_numeric( $raw ) && (float) $raw > 0 ? (string) min( 500000, round( (float) $raw, 2 ) ) : '';
 			} elseif ( 'check' === $kind ) {
 				$value = '1' === $raw ? '1' : '';
 			} elseif ( 'url' === $kind || 'file' === $kind ) {
@@ -155,6 +157,9 @@ function fl_guard_unpriced( $meta_id, $post_id, $key ) {
 		&& '1' === get_post_meta( $post_id, 'fl_no_price', true )
 		&& 'paid' === get_post_meta( $post_id, 'fl_access', true ) ) {
 		update_post_meta( $post_id, 'fl_access', 'soon' );
+	}
+	if ( in_array( $key, array( 'fl_price', 'fl_no_price' ), true ) && '1' === get_post_meta( $post_id, 'fl_no_price', true ) && '' !== (string) get_post_meta( $post_id, 'fl_price', true ) ) {
+		update_post_meta( $post_id, 'fl_price', '' );
 	}
 }
 add_action( 'added_post_meta', 'fl_guard_unpriced', 10, 3 );

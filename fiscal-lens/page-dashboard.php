@@ -131,7 +131,45 @@ elseif ( 'tests' === $show ) :
 		fl_empty( 'No tests taken yet', 'Your scores and past tests will appear here.', '/tests/', 'See mock tests' );
 	}
 elseif ( 'purchases' === $show ) :
-	fl_empty( 'No purchases yet', 'Books and PDFs you buy will appear here to download. The store opens soon.', '/store/', 'See the store' );
+	fl_sync_user( $user->ID );
+	$orders = array_filter(
+		fl_orders( $user->ID ),
+		function ( $o ) {
+			return 'created' !== $o->status;
+		}
+	);
+	if ( isset( $_GET['link'] ) ) { // phpcs:ignore
+		echo '<p class="notice bad" role="alert">That download link has expired. Press Download to get a new one.</p>';
+	}
+	$pay = array(
+		'done'   => array( 'good', 'Payment received. Your file is ready.' ),
+		'failed' => array( 'bad', 'The payment was not finished. You can try again from the Store. If money was taken, open this page again in a few minutes.' ),
+		'wait'   => array( '', 'We are checking your payment. If you paid, open this page again in a few minutes.' ),
+	);
+	$say = isset( $_GET['pay'] ) && is_string( $_GET['pay'] ) && isset( $pay[ $_GET['pay'] ] ) ? $pay[ $_GET['pay'] ] : null; // phpcs:ignore
+	if ( $say ) {
+		echo '<p class="notice ' . esc_attr( $say[0] ) . '" role="status">' . esc_html( $say[1] ) . '</p>';
+	}
+	if ( $orders ) {
+		echo '<ul class="lesson-list papers bought">';
+		foreach ( $orders as $o ) {
+			$file = fl_product_file( (int) $o->product_id );
+			echo '<li><div><span class="lesson-name">' . esc_html( $o->title ) . '</span><span class="meta">' . esc_html( fl_rupees( (int) $o->amount ) . ', ' . wp_date( 'j M Y', (int) ( $o->paid ? $o->paid : $o->created ) ) ) . ( 'test' === $o->mode ? ', test order' : '' ) . '</span>';
+			if ( 'confirming' === $o->status ) {
+				echo '<span class="meta">' . esc_html( fl_gateway_name( $o->gateway ) ) . ' is confirming this payment. Open this page again in a few minutes.</span></div>';
+			} elseif ( 'refunded' === $o->status ) {
+				echo '<span class="meta">Refunded</span></div>';
+			} elseif ( $file ) {
+				echo '<span class="meta">' . esc_html( strtoupper( pathinfo( $file['name'], PATHINFO_EXTENSION ) ) . ' file, ' . size_format( $file['size'] ) ) . '</span></div><a class="btn btn-orange" rel="nofollow" href="' . esc_url( fl_get_url( (int) $o->product_id ) ) . '">Download<span class="sr"> ' . esc_html( $o->title ) . '</span></a>';
+			} else {
+				echo '<span class="meta">The file is not available right now. Please contact us.</span></div>';
+			}
+			echo '</li>';
+		}
+		echo '</ul><p class="small">A download link works for 15 minutes. Press Download again for a new one. Each file is for your own study, so please do not share it.</p>';
+	} else {
+		fl_empty( 'No purchases yet', 'Books and PDFs you buy will appear here to download. If you have just paid, open this page again in a few minutes.', '/store/', 'See the store' );
+	}
 else :
 	$has = get_user_meta( $user->ID, 'fl_has_password', true );
 	if ( isset( $_GET['changed'] ) ) { // phpcs:ignore
@@ -161,7 +199,7 @@ else :
 		</section>
 		<section class="panel"><h2>Delete account</h2>
 			<details><summary>Delete my account and progress</summary>
-			<p>This removes your account, progress and saved items for ever. It cannot be undone.</p>
+			<p>This removes your account, progress and saved items for ever. You also lose the files you bought. We keep payment records without your name. It cannot be undone.</p>
 			<?php $form( 'delete' ); ?>
 				<?php if ( $has ) : ?><label>Current password<input type="password" name="fl_current" required autocomplete="current-password"></label><?php endif; ?>
 				<label>Type DELETE<input name="fl_word" required autocomplete="off"></label>

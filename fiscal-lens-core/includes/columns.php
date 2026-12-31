@@ -24,7 +24,7 @@ function fl_admin_columns( $type ) {
 		'fl_paper'    => array( 'fl_series' => 'Mock test', 'fl_count' => 'Questions', 'fl_minutes' => 'Minutes', 'fl_negative' => 'Negative marks' ),
 		'fl_lesson'   => array( 'fl_course' => 'Course', 'fl_number' => 'Day', 'fl_ready' => 'Added', 'fl_count' => 'MCQs' ),
 		'fl_test'     => array( 'fl_papers_ready' => 'Papers published' ),
-		'fl_product'  => array( 'fl_access' => 'Access' ),
+		'fl_product'  => array( 'fl_access' => 'Access', 'fl_price' => 'Price', 'fl_need' => 'Still needed' ),
 		'fl_course'   => array( 'fl_access' => 'Access', 'fl_lessons' => 'Lessons published' ),
 	);
 	return isset( $all[ $type ] ) ? $all[ $type ] : array();
@@ -94,6 +94,13 @@ function fl_admin_column( $column, $id ) {
 		case 'fl_lessons':
 			$plan = (int) get_post_meta( $id, 'fl_planned', true );
 			echo count( fl_course_lessons( $id ) ) . ( $plan ? ' of ' . (int) $plan : '' );
+			break;
+		case 'fl_price':
+			echo 'paid' === get_post_meta( $id, 'fl_access', true ) && fl_price( $id ) ? esc_html( fl_rupees( fl_price( $id ) ) ) : 'None';
+			break;
+		case 'fl_need':
+			$need = fl_product_state( $id )['need'];
+			echo esc_html( $need ? implode( ' ', $need ) : 'Nothing' );
 			break;
 		case 'fl_access':
 			$names  = array( 'free' => 'Free', 'paid' => 'Paid', 'soon' => 'Coming Soon' );

@@ -8,7 +8,7 @@ The WordPress website for The Fiscal Lens: courses, day-wise lessons, free notes
 
 | Folder | What it is |
 |---|---|
-| `fiscal-lens-core/` | WordPress plugin: courses, lessons, notes, question bank, test papers, CSV upload, contact messages, student accounts and progress, test engine |
+| `fiscal-lens-core/` | WordPress plugin: courses, lessons, notes, question bank, test papers, CSV upload, contact messages, student accounts and progress, test engine, store and payments |
 | `fiscal-lens/` | WordPress theme: the design and all page layouts |
 | `docs/mcq-sample.csv` | Sample file for uploading MCQs |
 | `build.sh` | Makes the two zip files to upload to WordPress |
@@ -28,13 +28,25 @@ To update, upload the new zip files the same way, plugin first, and choose "Repl
 
 Open **Fiscal Lens → Login settings** in WordPress and follow the steps there. The keys can also be set in `wp-config.php` as `FL_GOOGLE_CLIENT_ID` and `FL_GOOGLE_CLIENT_SECRET`. Never put them in this repository.
 
+## Payments (test mode only)
+
+Open **Fiscal Lens → Payments** and add the test keys of Razorpay, PhonePe or PayU. Only the companies' test systems are used, so no real money can move. These settings can also be set in `wp-config.php`:
+
+| Company | Settings |
+|---|---|
+| Razorpay | `FL_RAZORPAY_KEY_ID`, `FL_RAZORPAY_KEY_SECRET` |
+| PhonePe | `FL_PHONEPE_CLIENT_ID`, `FL_PHONEPE_CLIENT_SECRET`, `FL_PHONEPE_CLIENT_VERSION` |
+| PayU | `FL_PAYU_KEY`, `FL_PAYU_SALT` |
+
+`FL_PRIVATE_DIR` sets the folder for paid files. A folder outside the public website is safest.
+
 ## Progress
 
 - [x] Phase 1: design and public pages
 - [x] Phase 2: question bank, test papers and CSV upload
 - [x] Phase 3: student login and dashboard
 - [x] Phase 4: test engine
-- [ ] Phase 5: store and payments (Razorpay test mode first)
+- [x] Phase 5: store and payments (Razorpay, PhonePe and PayU, test mode only)
 - [ ] Phase 6: AI doubt solver
 - [ ] Phase 7: SEO, security testing and launch
 

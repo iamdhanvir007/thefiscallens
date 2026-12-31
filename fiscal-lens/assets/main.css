@@ -210,7 +210,7 @@ details summary{cursor:pointer;padding:8px 0;font-weight:600}
 @media(max-width:419px){.dash-tabs .wrap{gap:0;justify-content:space-between}.dash-tabs a{padding-inline:5px;font-size:.9375rem}.dash-tabs a:first-child{margin-left:-5px}}
 @media(min-width:640px){.continue{grid-template-columns:1fr auto;align-items:center;padding:28px}}
 [hidden]{display:none!important}
-.no-js .js-only,.js .no-js-only{display:none!important}
+.no-js .js-only,html:not(.no-js) .no-js-only{display:none!important}
 .start{margin:0}.btn-text{color:var(--navy);background:none;text-decoration:underline;padding-inline:8px}
 .papers li{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}.papers .lesson-name,.papers .meta,.last-score{display:block}
 .last-score,.papers .last-score{padding:6px 0;font-weight:600;width:max-content;max-width:100%}
@@ -219,6 +219,13 @@ details summary{cursor:pointer;padding:8px 0;font-weight:600}
 .history a{flex-wrap:nowrap}
 .topics{list-style:none;padding:0;margin:0;display:grid;gap:14px;max-width:724px}
 .topics li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}.topics b{font-weight:600}.topics progress{grid-column:1/-1}
+
+.buy{margin:0 0 18px;max-width:520px;display:grid;gap:12px;justify-items:start}.buy p{margin:0}
+.product-page .product-top{align-self:start}
+.price{font:700 2.25rem/1.1 var(--head);letter-spacing:-.02em}
+.test-note{background:#FEF3ED;border-radius:10px;padding:10px 14px;font-size:.9375rem}
+.ways{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.ways legend{font-weight:600;padding:0;margin-bottom:6px}.ways label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.lesson-list+.small{margin-top:14px}
 
 .testing{--foot:76px}
 .test{display:flex;flex-direction:column;min-height:100vh}

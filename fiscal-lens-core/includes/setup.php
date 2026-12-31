@@ -36,6 +36,9 @@ function fl_start_page() {
 		'admin.php?page=fl-upload'               => array( 'Upload MCQs', 'add up to 300 questions from one CSV file' ),
 		'post-new.php?post_type=fl_announcement' => array( 'Add an announcement', 'it appears on the home page' ),
 		'admin.php?page=fl-students'             => array( 'See your students', 'names, exams and lessons done' ),
+		'edit.php?post_type=fl_product'          => array( 'Sell a book or PDF', 'open an item, add the file and price, and choose Paid' ),
+		'admin.php?page=fl-orders'               => array( 'See orders', 'who bought what' ),
+		'admin.php?page=fl-payments'             => array( 'Set up payments', 'Razorpay, PhonePe and PayU, test mode' ),
 		'admin.php?page=fl-results'              => array( 'See test results', 'average scores and the hardest questions' ),
 		'admin.php?page=fl-login'                => array( 'Turn on Google login', 'step-by-step guide' ),
 		'post-new.php'                           => array( 'Write a blog post', 'it appears on the Blog page' ),
@@ -79,6 +82,9 @@ function fl_overview() {
 		}
 		if ( 'fl_product' === $post->post_type && ! has_post_thumbnail( $post ) ) {
 			$need[] = 'add a cover image';
+		}
+		if ( 'fl_product' === $post->post_type ) {
+			$need = array_merge( $need, array_map( function ( $t ) { return lcfirst( rtrim( $t, '.' ) ); }, fl_product_state( $post->ID )['need'] ) );
 		}
 		if ( $need ) {
 			$todo[] = '<li><a href="' . esc_url( get_edit_post_link( $post->ID ) ) . '">' . esc_html( trim( str_replace( '[PLACEHOLDER]', '', $post->post_title ) ) ) . '</a>: ' . esc_html( implode( ', ', $need ) ) . '</li>';

@@ -28,6 +28,7 @@ add_action(
 ) {$wpdb->get_charset_collate()};"
 		);
 		dbDelta( fl_attempts_sql() );
+		dbDelta( fl_orders_sql() );
 		add_role( 'fl_student', 'Student', array( 'read' => true ) );
 		if ( get_option( 'fl_setup_done' ) ) {
 			fl_add( 'page', 'My dashboard', 'dashboard' );
@@ -38,7 +39,7 @@ add_action(
 		$there = function ( $name ) use ( $wpdb ) {
 			return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $name ) ) ) === $name;
 		};
-		if ( $there( $table ) && $there( fl_attempts_table() ) ) {
+		if ( $there( $table ) && $there( fl_attempts_table() ) && $there( fl_orders_table() ) ) {
 			update_option( 'fl_db_version', FL_CORE_VERSION );
 		}
 	},
@@ -63,6 +64,7 @@ function fl_update_privacy_text() {
 		array(
 			'<strong>Student account (when it opens):</strong> your name, email address, lesson progress, bookmarks and test results.' => '<strong>Student account:</strong> your name, email address, the exam you choose, lesson progress, saved items, and your test answers and scores. If you use Google login, Google sends us your name and email address.',
 			'lesson progress and saved items. If you use' => 'lesson progress, saved items, and your test answers and scores. If you use',
+			'<strong>Purchases (when they open):</strong> your order details. Card and UPI details are handled by the payment company, not by us.' => '<strong>Purchases:</strong> what you bought, the price, the date and the payment ID. Payments are handled by Razorpay, PhonePe or PayU, whichever you choose. We send Razorpay or PayU your name and email address. For PayU we also ask for your mobile number, and we do not save it. We never see your card or UPI details. If you delete your account, we keep the payment record without your name.',
 			'Lessons you mark as done are saved in your browser. This stays on your device and is not sent to us.' => 'If you are not logged in, lessons you mark as done are saved in your browser and are not sent to us. If you log in, a cookie keeps you logged in, and your progress is saved in your account.',
 			'You can ask us to show, correct or delete your data through the Contact page.' => 'You can change your details or delete your account in your dashboard. You can also ask us to show, correct or delete your data through the Contact page.',
 		)

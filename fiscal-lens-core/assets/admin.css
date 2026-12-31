@@ -28,3 +28,4 @@
 .column-fl_answer{width:16%}.column-fl_used{width:18%}.column-fl_count,.column-fl_minutes,.column-fl_number{width:80px}
 .post-type-fl_question .column-title{width:30%}
 .post-type-fl_question .column-taxonomy-fl_subject,.post-type-fl_question .column-taxonomy-fl_topic,.column-fl_type{width:11%}
+.fl-panel>summary{cursor:pointer;font-size:15px;padding:6px 0}.fl-hook th{width:110px;padding:8px 10px 8px 0}.fl-hook td{padding:8px 0}.fl-hook input{max-width:100%}
