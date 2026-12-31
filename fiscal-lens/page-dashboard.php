@@ -91,6 +91,12 @@ if ( '' === $show ) :
 			?>
 		<?php endif; ?>
 	</section>
+	<?php if ( fl_doubts_open() ) : ?>
+	<section class="dash-part"><h2>Have a doubt?</h2>
+		<p>Ask the AI doubt solver. It answers only from our notes. You have <?php echo (int) fl_doubts_left(); ?> of <?php echo (int) fl_doubts_daily(); ?> questions left today.</p>
+		<p><a class="btn btn-navy" href="<?php echo esc_url( home_url( '/ask/' ) ); ?>">Ask a doubt</a></p>
+	</section>
+	<?php endif; ?>
 	<section class="dash-part"><h2>Weak topics</h2>
 		<?php $weak = fl_weak_topics(); ?>
 		<?php if ( $weak ) : ?>

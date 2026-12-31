@@ -13,6 +13,7 @@
 			<li><a href="<?php echo esc_url( home_url( '/courses/' ) ); ?>">Courses</a></li>
 			<li><a href="<?php echo esc_url( home_url( '/notes/' ) ); ?>">Free Notes</a></li>
 			<li><a href="<?php echo esc_url( home_url( '/tests/' ) ); ?>">Mock Tests</a></li>
+			<?php if ( fl_doubts_open() ) : ?><li><a href="<?php echo esc_url( home_url( '/ask/' ) ); ?>">Ask a doubt</a></li><?php endif; ?>
 			<li><a href="<?php echo esc_url( home_url( '/store/' ) ); ?>">Store</a></li>
 		</ul></nav>
 		<nav aria-label="Information"><h2>Information</h2><ul>

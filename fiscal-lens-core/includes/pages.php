@@ -22,6 +22,7 @@ return array(
 	'login'         => array( 'Student account', '' ),
 	'dashboard'     => array( 'My dashboard', '' ),
 	'my-test'       => array( 'My test', '' ),
+	'ask'           => array( 'Ask a doubt', '' ),
 	'contact'       => array( 'Contact', $p( 'Ask about a course, notes or a mock test. You can also message us on Instagram or Telegram.' ) ),
 	'about'         => array(
 		'About',

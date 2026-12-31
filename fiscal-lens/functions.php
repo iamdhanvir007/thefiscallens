@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-define( 'FL_THEME_VERSION', '1.4.0' );
+define( 'FL_THEME_VERSION', '1.5.0' );
 
 add_action(
 	'after_setup_theme',
@@ -23,6 +23,9 @@ add_action(
 		wp_enqueue_script( 'fiscal-lens', $url . 'main.js', array(), FL_THEME_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 		if ( is_singular( 'fl_product' ) && is_user_logged_in() ) {
 			wp_enqueue_script( 'fl-store', $url . 'store.js', array(), FL_THEME_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		}
+		if ( is_page( 'ask' ) && is_user_logged_in() ) {
+			wp_enqueue_script( 'fl-ask', $url . 'ask.js', array(), FL_THEME_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 		}
 		if ( is_page( 'my-test' ) ) {
 			wp_enqueue_script( 'fl-test', $url . 'test.js', array(), FL_THEME_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
@@ -97,7 +100,7 @@ function fl_text( $key ) {
 
 /** The theme and plugin are updated together, plugin first. */
 function fl_core_ok() {
-	return defined( 'FL_CORE_VERSION' ) && version_compare( FL_CORE_VERSION, '1.4.0', '>=' );
+	return defined( 'FL_CORE_VERSION' ) && version_compare( FL_CORE_VERSION, '1.5.0', '>=' );
 }
 
 function fl_show_notices() {
@@ -124,6 +127,13 @@ function fl_save_button() {
 	}
 	$on = isset( fl_items( 'saved' )[ $id ] );
 	echo '<button class="btn btn-line" type="button" data-save="' . (int) $id . '" data-on="' . ( $on ? 1 : 0 ) . '">' . ( $on ? 'Saved. Tap to remove' : 'Save for later' ) . '</button>';
+}
+
+/** Link to the AI doubt solver, only when it is open. */
+function fl_ask_button() {
+	if ( fl_doubts_open() ) {
+		echo '<a class="btn btn-line" rel="nofollow" href="' . esc_url( fl_doubts_url( get_the_ID() ) ) . '">Ask a doubt</a>';
+	}
 }
 
 /** Question, statements, assertion and reason. Never the answer. */
@@ -205,7 +215,7 @@ function fl_is_current( $path ) {
 		return is_front_page();
 	}
 	if ( '/login/' === $path ) {
-		return is_page( array( 'login', 'dashboard', 'my-test' ) );
+		return is_page( array( 'login', 'dashboard', 'my-test', 'ask' ) );
 	}
 	return '/blog/' === $path ? ( is_home() || is_singular( 'post' ) ) : is_page( trim( $path, '/' ) );
 }

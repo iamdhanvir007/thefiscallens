@@ -29,17 +29,21 @@ add_action(
 		);
 		dbDelta( fl_attempts_sql() );
 		dbDelta( fl_orders_sql() );
+		dbDelta( fl_chunks_sql() );
+		dbDelta( fl_doubts_sql() );
 		add_role( 'fl_student', 'Student', array( 'read' => true ) );
 		if ( get_option( 'fl_setup_done' ) ) {
 			fl_add( 'page', 'My dashboard', 'dashboard' );
 			fl_add( 'page', 'My test', 'my-test' );
+			fl_add( 'page', 'Ask a doubt', 'ask' );
 			fl_update_privacy_text();
 			fl_use_india_time();
 		}
 		$there = function ( $name ) use ( $wpdb ) {
 			return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $name ) ) ) === $name;
 		};
-		if ( $there( $table ) && $there( fl_attempts_table() ) && $there( fl_orders_table() ) ) {
+		if ( $there( $table ) && $there( fl_attempts_table() ) && $there( fl_orders_table() ) && $there( fl_chunks_table() ) && $there( fl_doubts_table() ) ) {
+			fl_index_all();
 			update_option( 'fl_db_version', FL_CORE_VERSION );
 		}
 	},
@@ -69,6 +73,12 @@ function fl_update_privacy_text() {
 			'You can ask us to show, correct or delete your data through the Contact page.' => 'You can change your details or delete your account in your dashboard. You can also ask us to show, correct or delete your data through the Contact page.',
 		)
 	);
+	// Added once, so it stays away if you delete it.
+	$next = '<!-- wp:heading --><h2 class="wp-block-heading">Why we collect it';
+	if ( ! get_option( 'fl_ai_privacy' ) && false !== strpos( $new, $next ) ) {
+		$new = str_replace( $next, '<!-- wp:heading --><h2 class="wp-block-heading">AI doubt solver</h2><!-- /wp:heading -->' . "\n" . '<!-- wp:paragraph --><p>When you ask a doubt, we send your question and matching parts of our notes to Anthropic, the company that makes the Claude AI. We do not send your name, email address or account details. Anthropic may keep the question for a limited time under its own policy. Please do not write private details in a question. We keep your questions and answers for 90 days, and delete them if you delete your account.</p><!-- /wp:paragraph -->' . "\n" . $next, $new );
+		update_option( 'fl_ai_privacy', 1, false );
+	}
 	if ( $new !== $page->post_content ) {
 		wp_update_post( wp_slash( array( 'ID' => $page->ID, 'post_content' => $new ) ) );
 	}

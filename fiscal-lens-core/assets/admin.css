@@ -22,7 +22,7 @@
 .fl-search{display:flex;flex-wrap:wrap;gap:8px}.fl-search select{max-width:200px}
 .fl-results label{display:flex;gap:8px;align-items:flex-start;padding:6px 2px;border-top:1px solid #e0e5ec}.fl-results>div{max-height:320px;overflow:auto;margin:10px 0}
 .fl-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:16px 0}
-.fl-tiles a{background:#fff;border:1px solid #c9d1de;border-radius:10px;padding:14px 16px;text-decoration:none;color:#101c35}.fl-tiles a:hover{border-color:#1f406d}
+.fl-tiles a,.fl-tile{background:#fff;border:1px solid #c9d1de;border-radius:10px;padding:14px 16px;text-decoration:none;color:#101c35}.fl-tiles a:hover{border-color:#1f406d}
 .fl-tiles b{display:block;font-size:26px;line-height:1.2}
 .fl-todo li{padding:5px 0;margin:0}
 .column-fl_answer{width:16%}.column-fl_used{width:18%}.column-fl_count,.column-fl_minutes,.column-fl_number{width:80px}

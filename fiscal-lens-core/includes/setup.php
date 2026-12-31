@@ -39,6 +39,7 @@ function fl_start_page() {
 		'edit.php?post_type=fl_product'          => array( 'Sell a book or PDF', 'open an item, add the file and price, and choose Paid' ),
 		'admin.php?page=fl-orders'               => array( 'See orders', 'who bought what' ),
 		'admin.php?page=fl-payments'             => array( 'Set up payments', 'Razorpay, PhonePe and PayU, test mode' ),
+		'admin.php?page=fl-doubts'               => array( 'Set up the doubt solver', 'let it read your notes, then see what students ask' ),
 		'admin.php?page=fl-results'              => array( 'See test results', 'average scores and the hardest questions' ),
 		'admin.php?page=fl-login'                => array( 'Turn on Google login', 'step-by-step guide' ),
 		'post-new.php'                           => array( 'Write a blog post', 'it appears on the Blog page' ),

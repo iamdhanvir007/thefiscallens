@@ -8,7 +8,7 @@ The WordPress website for The Fiscal Lens: courses, day-wise lessons, free notes
 
 | Folder | What it is |
 |---|---|
-| `fiscal-lens-core/` | WordPress plugin: courses, lessons, notes, question bank, test papers, CSV upload, contact messages, student accounts and progress, test engine, store and payments |
+| `fiscal-lens-core/` | WordPress plugin: courses, lessons, notes, question bank, test papers, CSV upload, contact messages, student accounts and progress, test engine, store and payments, AI doubt solver |
 | `fiscal-lens/` | WordPress theme: the design and all page layouts |
 | `docs/mcq-sample.csv` | Sample file for uploading MCQs |
 | `build.sh` | Makes the two zip files to upload to WordPress |
@@ -40,6 +40,12 @@ Open **Fiscal Lens → Payments** and add the test keys of Razorpay, PhonePe or 
 
 `FL_PRIVATE_DIR` sets the folder for paid files. A folder outside the public website is safest.
 
+## AI doubt solver
+
+Open **Fiscal Lens → Doubt solver**. It uses Claude by Anthropic, which is a paid service. The key can also be set in `wp-config.php` as `FL_ANTHROPIC_API_KEY`. Answers come only from published lessons and notes, and are shown only when they point to a source. Each student has a daily limit, and the website has a monthly limit.
+
+PDF text is read in the admin's browser with [PDF.js](https://mozilla.github.io/pdf.js/) by Mozilla (Apache License 2.0, in `fiscal-lens-core/assets/pdfjs/`).
+
 ## Progress
 
 - [x] Phase 1: design and public pages
@@ -47,7 +53,7 @@ Open **Fiscal Lens → Payments** and add the test keys of Razorpay, PhonePe or 
 - [x] Phase 3: student login and dashboard
 - [x] Phase 4: test engine
 - [x] Phase 5: store and payments (Razorpay, PhonePe and PayU, test mode only)
-- [ ] Phase 6: AI doubt solver
+- [x] Phase 6: AI doubt solver
 - [ ] Phase 7: SEO, security testing and launch
 
 ## Keep out of this repository
